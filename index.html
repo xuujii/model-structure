@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Model Structure · 模型架构知识库</title>
+  <meta name="description" content="对照八家厂商的旗舰模型、架构与权重，按技术标签阅读中文解释和一手资料。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><div class="bar"><a class="brand" href="#overview"><span aria-hidden="true" class="mark">▧</span>Model Structure</a><nav aria-label="主导航"><a href="#overview">模型对照</a><a href="#glossary">架构词典</a><a href="https://xuujii.github.io/ai-infra-kb/">AI Infra 知识库</a></nav></div></header>
+  <main><section id="overview">
+    <div class="intro"><div><p class="kicker">MODEL STRUCTURE</p><h1>模型架构图谱</h1><p>从八家厂商的旗舰模型出发，沿着架构标签读懂一次前向计算。</p></div><div class="dated"><span>资料核对日期</span><time datetime="2026-12-09">2026.12.09</time></div></div>
+    <div class="sectionhead"><h2>模型对照</h2><span id="count" role="status"></span></div>
+    <div class="controls"><div id="regions" role="group" aria-label="按地区筛选"><button aria-pressed="true" data-region="全部">全部</button><button aria-pressed="false" data-region="国内">国内</button><button aria-pressed="false" data-region="国外">国外</button></div><label><input type="checkbox" id="openOnly"> 仅开放权重</label></div>
+    <div class="sheet"><table><thead><tr><th scope="col">厂商 / 系列</th><th scope="col">模型与版本</th><th scope="col">已披露架构</th><th scope="col">权重 / 许可</th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" hidden>当前筛选没有匹配的模型。</p>
+    <p class="note">“最新”按表中注明的通用模型系列或发布渠道判断。开放权重表示可下载模型参数，具体使用条件见各模型许可证。点击模型名称查看官方资料，点击架构标签展开词条。</p>
+  </section><section id="glossary"><p class="kicker">ARCHITECTURE NOTES</p><h2>架构词典</h2><p class="sub">从计算步骤、设计取舍和实际模型三个角度阅读。</p><div id="terms"></div></section>
+  <footer>Model Structure · 模型架构知识库 <a href="#overview">返回模型对照</a></footer></main>
+  <script src="catalog.js"></script><script src="app.js"></script>
+</body></html>
