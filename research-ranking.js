@@ -6,8 +6,13 @@ function naturalWeek(date) {
   return {start: monday.toISOString().slice(0, 10), end: sunday.toISOString().slice(0, 10)};
 }
 
-function indexResearch(issues, reviews) {
-  const entries = issues.flatMap(issue => issue.items.map(item => ({item, issue})));
+function indexResearch(issues, reviews, baselineItems = []) {
+  const combined = new Map(baselineItems.map(item => [item.id, {item, issue: null}]));
+  for (const issue of issues) {
+    // A technology can appear in an annual review before its natural week ends.
+    for (const item of issue.items) combined.set(item.id, {item, issue});
+  }
+  const entries = [...combined.values()];
   const history = new Map(entries.map(({item}) => [item.id, []]));
   for (const review of [...reviews].sort((a, b) => a.date.localeCompare(b.date))) {
     for (const [id, assessment] of Object.entries(review.entries)) {

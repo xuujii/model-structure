@@ -2,7 +2,7 @@ const get = id => document.getElementById(id);
 const byDate = (a, b) => b.end.localeCompare(a.end);
 const issues = [...researchIssues].sort(byDate);
 const selector = get('issues');
-const {entries, history: reviewHistory} = indexResearch(issues, researchReviews);
+const {entries, history: reviewHistory} = indexResearch(issues, researchReviews, researchBaseline.items);
 const entryById = new Map(entries.map(entry => [entry.item.id, entry]));
 const latestReview = researchReviews.map(review => review.date).sort().at(-1);
 let renderedView = '';
@@ -50,9 +50,9 @@ function renderRanking(overall, issue) {
   get('ranking-title').textContent = overall ? '技术影响力总榜' : '每周影响力榜';
   get('score-heading').textContent = overall ? '当前影响力与理由' : '首评影响力与理由';
   get('overall-status').hidden = !overall;
-  get('overall-status').textContent = latestReview ?
-    '跨期汇总 · 最近一次月度复评 ' + latestReview :
-    '跨期汇总 · 首次月度复评前沿用初始评分';
+  const coverage = '年度回顾 ' + researchBaseline.start + ' 至 ' + researchBaseline.through + ' · 持续纳入周刊';
+  get('overall-status').textContent = coverage + (latestReview ?
+    ' · 最近一次月度复评 ' + latestReview : ' · 首次月度复评前沿用初始评分');
   get('issue-count').textContent = ranked.length + ' 项技术';
   get('research-empty').hidden = ranked.length > 0;
   const rows = get('research-rows');
@@ -106,9 +106,9 @@ function renderRanking(overall, issue) {
 function renderLocation() {
   const hash = location.hash.slice(1);
   if (hash === 'research-overview' && renderedView) return;
-  const overall = hash === 'overall' || hash.startsWith('overall-tech-');
   const itemId = hash.match(/^(?:overall-tech-|tech-|\d{4}-\d{2}-\d{2}-)(.+)$/)?.[1];
   const selected = entryById.get(itemId);
+  const overall = hash === 'overall' || hash.startsWith('overall-tech-') || selected?.issue === null;
   const issue = overall ? null : selected?.issue ??
     issues.find(candidate => hash === 'weekly-' + candidate.end) ?? issues[0];
   const view = overall ? 'overall' : issue.end;
