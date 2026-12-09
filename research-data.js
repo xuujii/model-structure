@@ -1,7 +1,7 @@
 const researchIssues = [
   {
-    start: '2026-12-03',
-    end: '2026-12-09',
+    start: '2026-11-30',
+    end: '2026-12-06',
     items: [
       {
         id: 'msa2', title: 'MSA2 块稀疏注意力', team: 'MiniMax', date: '2026-12-04', type: '模型架构 · 预印本', score: 5,
@@ -11,15 +11,6 @@ const researchIssues = [
         evidence: '论文报告，M4 每 token 每层的 KV 缓存降到 M3 的约四分之一。与上一代 MSA 相比，FP8 预填充和解码中的稀疏注意力核分别达到 4.48 倍和 8 倍的计算吞吐。这一口径只覆盖注意力核。',
         judgment: '它已经在旗舰规模上协同改变了注意力结构与缓存访问方式，可能影响后续长上下文模型的设计。跨框架的收益仍要看随机访问、并发量、端到端延迟，以及稀疏检索能否保住分散证据。',
         sources: [['arXiv 论文', 'https://arxiv.org/abs/2612.07395'], ['M4 技术说明', 'https://code.minimax.io/tools/minimax-m4'], ['站内 MSA2 词条', './#msa2']]
-      },
-      {
-        id: 'mflashkv', title: 'MFlashKV 的 SSD 缓存预取', team: 'MiniMax', date: '2026-12-07', type: '推理系统 · 开源组件', score: 4,
-        summary: '提前两层预测所需的 KV 块，让计算和远端 NVMe SSD 批量读取重叠。',
-        why: '让长会话可用更便宜的缓存容量，提高并发的空间更大；迁移依赖硬件和模型配合。',
-        mechanism: '稀疏注意力只用到历史缓存的一部分。预填充与解码分离后，远端 SSD 保存冷块，解码端根据 MSA2 提前给出的索引发起异步 I/O。热块和即将用到的数据留在或回到加速器附近。',
-        evidence: '官方在 M4 的测试中报告，SSD 缓存版在输出 token 延迟等指标上可贴近全 HBM 基线。约 99.4% 指特定价格假设下 SSD 相对 HBM 的每 GB 容量成本差，整体服务成本还受网络、加速器和并发配置影响。',
-        judgment: '最适合长期运行且并发较高的长上下文服务。若预取命中率不够或网络拥塞，尾延迟可能上升。此次公开的是远端 NVMe 读写引擎，复用时还需要配套索引和调度。',
-        sources: [['开源公告与测试口径', 'https://www.minimax.io/blog/mflashkv-open'], ['MFlashKV 源码', 'https://github.com/MiniMax-AI/MFlashKV']]
       },
       {
         id: 'qwen4', title: 'Qwen4 的混合注意力与 N-gram 查表', team: '阿里巴巴 Qwen 团队', date: '2026-12-04', type: '模型架构 · 开放权重', score: 4,
@@ -56,6 +47,15 @@ const researchIssues = [
         evidence: '论文在以 Qwen3-1.7B 为起点的实验中，把总参数从约 1.72B 降到 1.37B，并报告 1K 和 4K 序列下的理论 KV 占用降低。仍需在更大规模和更长序列上测线上吞吐与模型质量。',
         judgment: '它提供了一个具体假设：权重读取吃紧时，可以让参数共享换取更好的驻留与带宽效率。验证时应测首 token 延迟、逐 token 延迟与质量，单凭参数减少无法判断线上提速。',
         sources: [['CED-Loop 论文与作者机构', 'https://arxiv.org/html/2612.07005v1'], ['站内 Loop Transformer 词条', './#loop'], ['站内 CED 词条', './#ced']]
+      },
+      {
+        id: 'amazon-ergo', title: 'Ergo 的局部与全局交替注意力', team: 'Amazon Frontier Model Research', date: '2026-12-01', type: '模型架构 · 开放权重', score: 4,
+        summary: '在 1.1T 参数的混合专家模型中，大部分层只看邻近 token，每四层安排一次全局注意力。',
+        why: '万亿级开放权重让团队能实测局部与全局注意力的取舍，也能在不同硬件上复核推理表现。',
+        mechanism: '局部层只读最近 512 个 token，全局层则可以访问整个上下文。模型还有稀疏专家路由，每个 token 选择 8 个路由专家，并经过 1 个共享专家。',
+        evidence: '官方模型卡列出 1.1T 总参数、每 token 约 55B 激活参数，并发布了 BF16 权重。Transformers 的实现文档公开了注意力层的安排及专家设置。',
+        judgment: '局部与全局交替并非新原理。这次值得跟踪的是它在万亿模型上的公开实现。全局层仍有长序列读取成本，第三方能否稳定复现推理速度，需要用相同精度、输入长度和并发量验证。',
+        sources: [['Amazon 官方模型卡', 'https://huggingface.co/Amazon-FMR/Ergo-bf16'], ['Transformers 架构文档', 'https://huggingface.co/docs/transformers/model_doc/ergo']]
       }
     ]
   }
