@@ -1,0 +1,58 @@
+const glm = 'https://z.ai/blog/glm-5.4';
+const ds = 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017';
+const dsReport = 'https://arxiv.org/abs/2609.19969';
+const kimi = 'https://huggingface.co/moonshotai/Kimi-K3.1-Pro';
+const m4 = 'https://code.minimax.io/tools/minimax-m4';
+const neon = 'https://deepmind.google/models/model-cards/gemini-4-neon/';
+const argon = 'https://deepmind.google/models/model-cards/gemini-4-argon/';
+const gpt = 'https://openai.com/index/introducing-gpt-6-2-astra-sol/';
+const claude = 'https://www.anthropic.com/claude-fable-and-mythos-5-2';
+const models = [
+  {company:'智谱 Z.ai',family:'GLM',region:'国内',name:'GLM-5.4',when:'11.23',latest:true,description:'中间 28 层执行两轮',tags:['loop'],url:glm,open:false,weightStatus:'计划开放',license:'待安全加固后发布'},
+  {company:'深度求索',family:'DeepSeek',region:'国内',name:'DeepSeek-V4.1-Flash-1017',when:'10.17',latest:true,description:'Flash 最新快照 · 552B 总参数',tags:['ced','csa2','moe'],url:ds,open:true,license:'MIT',licenseUrl:ds},
+  {company:'月之暗面',family:'Kimi',region:'国内',name:'Kimi K3.1 Pro',when:'10.23',latest:true,description:'2.8T 总参数 · 每 token 激活 104B',tags:['kda','dsa','moe'],url:kimi,open:true,license:'Kimi K3.1 Pro License',licenseUrl:kimi},
+  {company:'MiniMax',family:'M 系列',region:'国内',name:'MiniMax M4',when:'12.04',latest:true,description:'2.74T 总参数 · 每 token 激活 66B',tags:['msa2','moe'],url:m4,open:false,weightStatus:'计划开放',license:'待安全评估后发布'},
+  {company:'OpenAI',family:'GPT',region:'国外',name:'GPT-6.2 Astra',when:'11.17',latest:true,description:'6.2 系列能力旗舰',tags:[],url:gpt,open:false},
+  {company:'Anthropic',family:'Claude / Claude Code',region:'国外',name:'Claude Fable 5.2',when:'11.09',latest:true,description:'Claude Code 可用 /model fable 选择',tags:[],url:claude,open:false},
+  {company:'Google DeepMind',family:'Gemini',region:'国外',name:'Gemini 4 Neon',when:'11.18',latest:true,description:'模型卡版本 · 100 万 token 上下文',tags:['moe','transformer','multimodal'],url:neon,open:false},
+  {company:'xAI / SpaceXSI',family:'Grok',region:'国外',name:'Grok 4.7',when:'09.21',latest:true,description:'新基座 · 面向编码与知识工作',tags:[],url:'https://spacexsi.com/news/grok-4-7',open:false},
+  {company:'OpenAI',family:'GPT',region:'国外',name:'GPT-6.2 Sol',when:'11.17',latest:true,description:'与 Astra 同日发布的效率型号',tags:[],url:gpt,open:false},
+  {company:'Anthropic',family:'Claude',region:'国外',name:'Claude Mythos 5.2',when:'11.09',latest:true,description:'与 Fable 共享基座 · 限授权组织',tags:[],url:claude,open:false},
+  {company:'智谱 Z.ai',family:'GLM',region:'国内',name:'GLM-5.2',when:'06.16',latest:false,description:'历史对照 · 100 万 token 上下文',tags:['indexshare','mtp'],url:'https://z.ai/blog/glm-5.2',open:true,license:'MIT',licenseUrl:'https://huggingface.co/zai-org/GLM-5.2'},
+  {company:'深度求索',family:'DeepSeek',region:'国内',name:'DeepSeek-V4-Pro',when:'2026',latest:false,description:'在售 Pro 分支 · 与 Flash 并列对照',tags:['moe','mtp'],url:'https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro',open:true,license:'MIT',licenseUrl:'https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro'}
+];
+const terms = [
+  {id:'loop',name:'Loop Transformer',cn:'沿深度复用同一组层',flow:'输入表示 → 中间层组 F → 更新隐藏状态 → 再经过 F → 后续层',
+   how:'在 GLM-5.4 里，中间 28 层在一次前向传播中运行两轮。两轮读取同一组权重，但第二轮接收已经加工过的隐藏状态。模型用逐 token 的门控调节每轮的更新幅度，因此同一段文本里的不同位置可以保留不同程度的旧信息。',
+   tradeoff:'这 28 层执行了 56 次层计算，只需存一组中间层参数。代价是第二轮依赖第一轮的结果，会增加串行计算。循环发生在生成一个 token 的内部；应用层调用工具再向模型提问，是另一个层次的循环。',sources:[['GLM-5.4 技术说明',glm]]},
+  {id:'ced',name:'CED',cn:'因果编码器与解码器',flow:'已知上下文 → 因果编码器 → 中间表示 → 解码器 → 下一个 token',
+   how:'DeepSeek 将 40 层骨干分成 20 层因果编码器和 20 层解码器。因果约束使每个文本位置只能利用当前位置及之前的信息。预填充处理已有提示词，逐步解码则反复预测后续 token，两阶段走过的计算路径可以不同。',
+   tradeoff:'官方分别统计预填充和解码激活参数，约为 8B 和 16B。评估部署成本要分开看首个 token 的等待时间与后续生成速度。',sources:[['DeepSeek 技术报告',dsReport],['发布模型卡',ds]]},
+  {id:'csa2',name:'CSA2',cn:'第二代压缩稀疏注意力',flow:'历史表示 → 压缩 KV → 索引候选 → 在入选位置计算注意力',
+   how:'生成下一个 token 时，模型需要读取历史位置的键和值（KV）。CSA2 压缩长程历史，并安排不同层负责建立缓存、重新索引或复用已选位置。这样，相邻层可以共享一部分 KV 和检索工作。',
+   tradeoff:'压缩与跨层复用减少缓存容量和读取量。选择过少或重复沿用同一组候选，会限制某一层找回细节的机会。DeepSeek 在 V4.1 Flash 中配合 FP4 KV 缓存进一步压缩显存。',sources:[['DeepSeek 技术报告',dsReport]]},
+  {id:'moe',name:'MoE',cn:'稀疏混合专家',flow:'一个 token → 路由器评分 → 选中少数专家 → 加权合并输出',
+   how:'在混合专家层，许多前馈网络各有一组权重。路由器按当前 token 的表示选择要参与的专家。Kimi K3.1 Pro 每个 token 从 896 个路由专家中选择 16 个，另有两个共享专家参与计算。',
+   tradeoff:'总参数描述整个模型需要容纳的权重，激活参数描述单个 token 经过的那部分。少量专家参与能节省计算，但部署仍要考虑全部权重的存放、跨卡传输和热门专家的负载。各厂商可采用不同的专家数量与路由规则。',sources:[['Kimi 模型卡',kimi],['Gemini 架构说明',argon],['MiniMax 技术说明',m4]]},
+  {id:'kda',name:'KDA',cn:'Kimi Delta Attention',flow:'旧状态 → 按通道衰减 → 写入当前键值的修正量 → 查询新状态',
+   how:'KDA 将历史聚合到可递推更新的矩阵状态中。模型可以对不同通道调节遗忘强度，并通过 delta 更新修正当前键对应的信息。逐 token 解码时，这些层可以继续更新状态，无需重新访问每个历史 token。',
+   tradeoff:'固定大小的状态节省长序列读取，但早期细节可能在反复更新中被压缩。Kimi K3.1 Pro 将 69 层 KDA 与 24 层 Gated DSA 搭配，让部分层仍能按位置检索历史。',sources:[['Kimi K3.1 Pro 架构表',kimi]]},
+  {id:'dsa',name:'Gated DSA',cn:'带门控的稀疏检索注意力',flow:'查询 → 索引器挑选历史位置 → 计算注意力 → 门控输出',
+   how:'索引器先低成本筛出当前查询最值得读取的位置，主注意力再在这些候选上计算权重。输出门控调节注意力结果向后续网络传递的幅度。在 Kimi K3.1 Pro 中，这些层替换了 K3 的全注意力 Gated MLA 层。',
+   tradeoff:'筛选候选能降低长上下文中的读取成本，但索引器本身也消耗计算。若重要位置没有入选，当前层就无法通过该次稀疏读取恢复其值。',sources:[['Kimi 模型卡与配置',kimi]]},
+  {id:'msa2',name:'MSA2',cn:'MiniMax 第二代稀疏注意力',flow:'历史分块 → 预测相关块 → 提前搬运缓存 → 对入选块做注意力',
+   how:'M4 的 68 个注意力层都采用 MSA2。索引分支按块评估历史信息，主分支只读取入选块的 KV。模型还可以提前两层预测所需索引，让系统在真正用到缓存前启动预取。',
+   tradeoff:'按块搬运能减少零散访存，提高长上下文解码的带宽利用率。块越大，一次读取也可能夹带越多无关 token；预取收益还取决于索引预测与实际访问能否对齐。',sources:[['MiniMax M4 架构说明',m4]]},
+  {id:'transformer',name:'Transformer',cn:'注意力与前馈网络组成的骨干',flow:'位置表示 → 注意力汇聚上下文 → 前馈变换 → 下一层',
+   how:'注意力层用当前位置的查询与其他位置的键计算相关程度，再按权重汇聚值。前馈网络对每个位置的表示做非线性变换。多层堆叠后，每个位置可以逐步整合更复杂的上下文。',
+   tradeoff:'Transformer 描述骨干结构，MoE 描述其中一些层的计算分配，两种标签可以同时成立。Gemini 4 Neon 的模型卡将架构说明指向 Carbon，后者继续引用 Argon；公开材料支持这一结构层级，未给出 Neon 的逐层尺寸。',sources:[['Neon 模型卡',neon],['Carbon 模型卡','https://deepmind.google/models/model-cards/gemini-4-carbon/'],['Argon 架构说明',argon]]},
+  {id:'multimodal',name:'原生多模态',cn:'同一个模型处理不同模态',flow:'文本、图像等输入 → 模态表示 → 在模型内联合处理 → 输出',
+   how:'模型把不同形式的输入映射到内部表示，在训练过程中学习它们的对应关系。例如读图表时，模型需要把视觉中的曲线位置与文字问题中的指标联系起来。',
+   tradeoff:'原生多模态说明模型可以联合利用不同形式的信息。各模态如何切分、使用哪种编码器、在哪些层融合，需以具体模型披露为准。图像和视频还会占用上下文与计算预算。',sources:[['Gemini 模型卡',neon],['Gemini 架构说明',argon]]},
+  {id:'indexshare',name:'IndexShare',cn:'多层共用稀疏注意力索引',flow:'计算一次索引 → 在一组稀疏注意力层间复用',
+   how:'长序列中的稀疏注意力需要先筛出值得关注的历史位置。GLM-5.2 每四个稀疏注意力层复用同一个索引器的结果，减少重复选择位置的开销，各层仍然基于自己的表示进行后续计算。',
+   tradeoff:'当连续层需要相似的历史内容时，共享能摊薄索引成本。共用候选也会降低每层独立选择位置的自由度。它复用的是检索结果，Loop Transformer 复用的是层权重。',sources:[['GLM-5.2 技术说明','https://z.ai/blog/glm-5.2']]},
+  {id:'mtp',name:'MTP',cn:'多 token 预测',flow:'当前表示 → 预测后续多个位置 → 生成候选 → 主模型验证',
+   how:'常规自回归训练的直接目标是下一个 token。MTP 为更远的位置增加预测目标，训练模型提前表达后续信息。推理时，配套预测模块可以提出一段草稿，由主模型验证并接受匹配的前缀。',
+   tradeoff:'一次验证若能接受多个 token，生成同样长度的回答就可能需要更少的串行步骤。额外预测和验证也有开销，实际提速取决于接受率、批大小和推理实现。',sources:[['GLM-5.2 技术说明','https://z.ai/blog/glm-5.2'],['DeepSeek V4 Pro 模型卡','https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro']]}
+];
