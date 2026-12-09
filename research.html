@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>大模型新技术 · Model Structure</title>
+  <meta name="description" content="每周追踪大模型的架构、训练、推理和多模态新技术，按影响力排序，提供中文解读和原始资料。">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="research.css">
+</head>
+<body>
+  <header><div class="bar"><a class="brand" href="./"><span aria-hidden="true" class="mark">▧</span>Model Structure</a><nav aria-label="主导航"><a href="./">模型对照</a><a href="research.html" aria-current="page">大模型新技术</a><a href="https://xuujii.github.io/ai-infra-kb/">AI Infra 知识库</a></nav></div></header>
+  <main>
+    <section id="research-overview">
+      <div class="intro">
+        <div><h1>大模型新技术</h1><p>每周追踪模型架构、训练、推理与多模态研究。</p></div>
+        <div class="dated"><span>本期报道窗口 · 北京时间</span><time id="issue-date"></time></div>
+      </div>
+      <div class="sectionhead"><h2>影响力排序</h2><span id="issue-count" role="status"></span></div>
+      <div class="controls"><label for="issues">选择期次</label><select id="issues"></select></div>
+      <div class="sheet"><table class="research-table">
+        <thead><tr><th scope="col">技术</th><th scope="col">提出团队 / 发布日期</th><th scope="col">做了什么</th><th scope="col" aria-sort="descending">影响力与理由</th></tr></thead>
+        <tbody id="research-rows"></tbody>
+      </table></div>
+      <p id="research-empty" hidden>本期没有达到收录标准且有一手来源的更新。</p>
+      <details class="rubric"><summary>影响力评分标准</summary><div class="article">
+        <p>这是对潜在技术影响的判断，综合考虑有多少团队能用、能改善什么瓶颈，以及现有证据有多强。</p>
+        <ul>
+          <li><b>5 ♥</b> 可能改变通用模型的设计或部署方式，已有大规模使用或扎实验证。</li>
+          <li><b>4 ♥</b> 有望显著改善一类工作，有公开证据，适用范围仍待验证。</li>
+          <li><b>3 ♥</b> 在明确场景有价值，现有验证的规模或可复用性有限。</li>
+          <li><b>2 ♥</b> 增量改进，受益范围较窄或证据较早期。</li>
+          <li><b>1 ♥</b> 目前看对大模型技术路线几乎没有影响。</li>
+        </ul>
+      </div></details>
+    </section>
+    <section id="research-details"><h2>技术详解</h2><p class="sub">机制、已有证据与仍待验证的问题。</p><div id="research-notes"></div></section>
+    <footer>Model Structure · 大模型新技术 <a href="#research-overview">返回影响力榜单</a></footer>
+  </main>
+  <script src="research-data.js"></script><script src="research.js"></script>
+</body>
+</html>

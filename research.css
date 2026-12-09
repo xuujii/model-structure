@@ -1,0 +1,20 @@
+nav [aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
+#issues { font: inherit; color: var(--ink); padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; background: white; }
+.research-table th:nth-child(1) { width: 21%; }
+.research-table th:nth-child(2) { width: 18%; }
+.research-table th:nth-child(3) { width: 31%; }
+.research-table th:nth-child(4) { width: 30%; }
+.research-table small { display: block; color: var(--muted); margin-top: 4px; }
+.research-table a { font-weight: 700; }
+.research-table time { white-space: nowrap; }
+.hearts { display: inline-block; color: #95333d; font-size: 18px; letter-spacing: 1px; line-height: 1; }
+.hearts .unfilled { color: #8a666b; }
+.rubric { margin-top: 15px; }
+.rubric ul { padding-left: 22px; }
+#research-details { margin: 42px 0; }
+.research-detail:target { background: #fbfdfc; }
+@media(max-width:720px) {
+  :root { scroll-padding-top: 112px; }
+  nav { flex-wrap: wrap; }
+  .research-table { min-width: 760px; }
+}

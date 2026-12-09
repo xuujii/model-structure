@@ -7,9 +7,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><div class="bar"><a class="brand" href="#overview"><span aria-hidden="true" class="mark">▧</span>Model Structure</a><nav aria-label="主导航"><a href="#overview">模型对照</a><a href="#glossary">架构词典</a><a href="https://xuujii.github.io/ai-infra-kb/">AI Infra 知识库</a></nav></div></header>
+  <header><div class="bar"><a class="brand" href="#overview"><span aria-hidden="true" class="mark">▧</span>Model Structure</a><nav aria-label="主导航"><a href="#overview" aria-current="page">模型对照</a><a href="#glossary">架构词典</a><a href="research.html">大模型新技术</a><a href="https://xuujii.github.io/ai-infra-kb/">AI Infra 知识库</a></nav></div></header>
   <main><section id="overview">
-    <div class="intro"><div><p class="kicker">MODEL STRUCTURE</p><h1>模型架构图谱</h1><p>从八家厂商的旗舰模型出发，沿着架构标签读懂一次前向计算。</p></div><div class="dated"><span>资料核对日期</span><time datetime="2026-12-09">2026.12.09</time></div></div>
+    <div class="intro"><div><p class="kicker">MODEL STRUCTURE</p><h1>模型架构图谱</h1><p>从八家厂商的旗舰模型出发，沿着架构标签读懂一次前向计算。</p></div><div class="dated"><span>每月核对 · 最近更新</span><time datetime="2026-12-09">2026.12.09</time></div></div>
     <div class="sectionhead"><h2>模型对照</h2><span id="count" role="status"></span></div>
     <div class="controls"><div id="regions" role="group" aria-label="按地区筛选"><button aria-pressed="true" data-region="全部">全部</button><button aria-pressed="false" data-region="国内">国内</button><button aria-pressed="false" data-region="国外">国外</button></div><label><input type="checkbox" id="openOnly"> 仅开放权重</label></div>
     <div class="sheet"><table><thead><tr><th scope="col">厂商 / 系列</th><th scope="col">模型与版本</th><th scope="col">已披露架构</th><th scope="col">权重 / 许可</th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" hidden>当前筛选没有匹配的模型。</p>
