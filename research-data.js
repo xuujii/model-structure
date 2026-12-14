@@ -58,5 +58,28 @@ const researchIssues = [
         sources: [['Amazon 官方模型卡', 'https://huggingface.co/Amazon-FMR/Ergo-bf16'], ['Transformers 架构文档', 'https://huggingface.co/docs/transformers/model_doc/ergo']]
       }
     ]
+  },
+  {
+    start: '2026-12-07', end: '2026-12-13',
+    items: [
+      {
+        id:'allotrope', title:'Allotrope 混合精度 KV 缓存', team:'香港大学与中山大学 · Minghao Gan 等', date:'2026-12-09', type:'推理系统 · 预印本', score:4,
+        summary:'让不同精度的 KV 缓存共用显存池和注意力后端，减少不同量化策略重复适配的工作。',
+        why:'它直接解决了省下显存却没有提高吞吐的问题。作者覆盖了两种引擎，仍需独立部署验证。',
+        mechanism:'每个请求对精度的需求可能不同。统一格式描述哪些内容需要高精度，虚拟页表把大小不同的页映射到同一个显存池。原生格式复用现有高效算子，其他格式在解码时融合反量化和注意力计算，避免把完整历史反复写回显存。',
+        evidence:'作者在 vLLM 和 SGLang 上测试了 9 种策略、4 个模型、2 类 GPU。相对 FP8 服务基线，部分配置的吞吐最高达到 3.81 倍，满足 90% 延迟目标时可承受的请求速率最高为 1.84 倍。两项峰值不代表同一负载下的常态收益。',
+        judgment:'做长对话服务时，先固定输出质量和延迟目标，再比较每卡可承载的请求量。小批量或短输入下，页管理与格式转换的额外开销可能抵消节省的带宽。作者在引擎中完成实验，尚不能据此判断已被上游默认采用。',
+        sources:[['Allotrope 论文与实验','https://arxiv.org/abs/2612.14202']]
+      },
+      {
+    id: 'mflashkv', title: 'MFlashKV 的 SSD 缓存预取', team: 'MiniMax', date: '2026-12-07', type: '推理系统 · 开源组件', score: 4,
+    summary: '提前两层预测所需的 KV 块，让计算和远端 NVMe SSD 批量读取重叠。',
+    why: '让长会话可用更便宜的缓存容量，提高并发的空间更大；迁移依赖硬件和模型配合。',
+    mechanism: '稀疏注意力只用到历史缓存的一部分。预填充与解码分离后，远端 SSD 保存冷块，解码端根据 MSA2 提前给出的索引发起异步 I/O。热块和即将用到的数据留在或回到加速器附近。',
+    evidence: '官方在 M4 的测试中报告，SSD 缓存版在输出 token 延迟等指标上可贴近全 HBM 基线。约 99.4% 指特定价格假设下 SSD 相对 HBM 的每 GB 容量成本差，整体服务成本还受网络、加速器和并发配置影响。',
+    judgment: '最适合长期运行且并发较高的长上下文服务。若预取命中率不够或网络拥塞，尾延迟可能上升。此次公开的是远端 NVMe 读写引擎，复用时还需要配套索引和调度。',
+    sources: [['开源公告与测试口径', 'https://www.minimax.io/blog/mflashkv-open'], ['MFlashKV 源码', 'https://github.com/MiniMax-AI/MFlashKV']]
+  }
+    ]
   }
 ];

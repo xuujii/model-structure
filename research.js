@@ -1,140 +1,140 @@
-const get = id => document.getElementById(id);
-const byDate = (a, b) => b.end.localeCompare(a.end);
-const issues = [...researchIssues].sort(byDate);
-const selector = get('issues');
-const {entries, history: reviewHistory} = indexResearch(issues, researchReviews, researchBaseline.items);
-const entryById = new Map(entries.map(entry => [entry.item.id, entry]));
-const latestReview = researchReviews.map(review => review.date).sort().at(-1);
-let renderedView = '';
-
-function element(tag, content, className) {
-  const node = document.createElement(tag);
-  if (content) node.textContent = content;
-  if (className) node.className = className;
+const get=id=>document.getElementById(id);
+const issues=[...researchIssues].sort((a,b)=>b.end.localeCompare(a.end));
+const {entries,history:reviews}=indexResearch(issues,researchReviews,researchBaseline.items,additions);
+const years=[...new Set(entries.map(e=>e.item.date.slice(0,4)))].sort().reverse();
+const moves=monthlyMoves(entries,reviews,researchReviews);
+const latest=researchReviews.at(-1)?.date;
+const category=item=>item.type.split('·')[0].trim();
+const el=(tag,text='',cls='')=>{
+  const node=document.createElement(tag);
+  node.className=cls;
+  node.textContent=text;
+  return node;
+};
+const link=(text,url)=>{
+  const a=el('a',text);
+  a.href=url;
+  return a;
+};
+function rating(entry){
+  const node=el('span','','rating');
+  const icons=el('span','♥'.repeat(entry.score),'hearts');
+  icons.append(el('span','♡'.repeat(5-entry.score),'unfilled'));
+  icons.setAttribute('aria-label',entry.score+' 颗心');
+  icons.setAttribute('role','img');
+  node.append(icons,el('b',total(entry.points)+' 分'));
   return node;
 }
-function link(label, url) {
-  const anchor = element('a', label);
-  anchor.href = url;
-  return anchor;
+function evidence(parent,list){
+  const box=el('div','','sources');
+  for(const [label,url] of list) box.append(link(label,url));
+  parent.append(box);
 }
-function dateTag(date) {
-  const node = element('time', date);
-  node.dateTime = date;
-  return node;
-}
-function rating(score) {
-  const filled = element('span', '♥'.repeat(score));
-  const unfilled = element('span', '♡'.repeat(5 - score), 'unfilled');
-  filled.setAttribute('aria-hidden', 'true');
-  unfilled.setAttribute('aria-hidden', 'true');
-  const node = element('span', null, 'hearts');
-  node.setAttribute('role', 'img');
-  node.setAttribute('aria-label', score + ' 分，共 5 分');
-  node.append(filled, unfilled);
-  return node;
-}
-function sourceLinks(list) {
-  const sources = element('div', null, 'sources');
-  for (const [title, url] of list) sources.append(link(title, url));
-  return sources;
-}
-function renderRanking(overall, issue) {
-  const ranked = overall ? rankResearch(entries, reviewHistory) :
-    rankResearch(issue.items.map(item => entryById.get(item.id)));
-  const prefix = overall ? 'overall-tech-' : 'tech-';
-  get('weekly-controls').hidden = overall;
-  if (issue) selector.value = issue.end;
-  get('weekly-tab').setAttribute('aria-current', overall ? 'false' : 'location');
-  get('overall-tab').setAttribute('aria-current', overall ? 'location' : 'false');
-  get('ranking-title').textContent = overall ? '技术影响力总榜' : '每周影响力榜';
-  get('score-heading').textContent = overall ? '当前影响力与理由' : '首评影响力与理由';
-  get('overall-status').hidden = !overall;
-  const coverage = '年度回顾 ' + researchBaseline.start + ' 至 ' + researchBaseline.through + ' · 持续纳入周刊';
-  get('overall-status').textContent = coverage + (latestReview ?
-    ' · 最近一次月度复评 ' + latestReview : ' · 首次月度复评前沿用初始评分');
-  get('issue-count').textContent = ranked.length + ' 项技术';
-  get('research-empty').hidden = ranked.length > 0;
-  const rows = get('research-rows');
-  const notes = get('research-notes');
-  rows.replaceChildren();
-  notes.replaceChildren();
-  for (const {item, assessment, reviewed} of ranked) {
-    const id = prefix + item.id;
-    const row = rows.insertRow();
-    const [name, team, summary, scoreCell] = Array.from({length: 4}, () => row.insertCell());
-    name.append(link(item.title, '#' + id), element('small', item.type));
-    const timing = element('small');
-    timing.append(dateTag(item.date));
-    team.append(item.team, timing);
-    summary.textContent = item.summary;
-    scoreCell.append(rating(assessment.score), element('small', assessment.why));
-    if (overall && reviewed) {
-      scoreCell.append(element('small', '初评 ' + item.score + ' 分 · ' + reviewed.date + ' 复评'));
-    }
-
-    const detail = element('details', null, 'research-detail');
-    detail.id = id;
-    const caption = element('summary', item.title);
-    caption.append(element('small', item.team));
-    const body = element('div', null, 'article');
-    for (const [label, explanation] of [['机制', item.mechanism], ['证据', item.evidence], ['判断', item.judgment]]) {
-      const paragraph = element('p');
-      paragraph.append(element('strong', label), explanation);
-      body.append(paragraph);
-    }
-    body.append(sourceLinks(item.sources));
-    const reviewSection = element('div', null, 'review-history');
-    reviewSection.append(element('strong', '复评记录'));
-    const reviews = reviewHistory.get(item.id);
-    if (reviews.length) {
-      const list = element('ul');
-      for (const review of [...reviews].reverse()) {
-        const entry = element('li');
-        entry.append(dateTag(review.date), ' · ', rating(review.score), element('p', review.why), sourceLinks(review.sources));
-        list.append(entry);
-      }
-      reviewSection.append(element('p', '初始评分 ' + item.score + ' / 5'), list);
-    } else {
-      reviewSection.append(element('p', '尚未进行月度复评。'));
-    }
-    body.append(reviewSection);
-    detail.append(caption, body);
-    notes.append(detail);
+function breakdown(entry) {
+  const box=el('div','','scores');
+  for(const [i,n] of entry.points.entries()){
+    const line=el('div',axes[i]+' '+n+'/'+limits[i]);
+    const bar=el('progress');
+    bar.max=limits[i];bar.value=n;bar.setAttribute('aria-label',axes[i]);
+    line.append(bar);box.append(line);
   }
+  return box;
 }
-function renderLocation() {
-  const hash = location.hash.slice(1);
-  if (hash === 'research-overview' && renderedView) return;
-  const itemId = hash.match(/^(?:overall-tech-|tech-|\d{4}-\d{2}-\d{2}-)(.+)$/)?.[1];
-  const selected = entryById.get(itemId);
-  const overall = hash === 'overall' || hash.startsWith('overall-tech-') || selected?.issue === null;
-  const issue = overall ? null : selected?.issue ??
-    issues.find(candidate => hash === 'weekly-' + candidate.end) ?? issues[0];
-  const view = overall ? 'overall' : issue.end;
-  if (view !== renderedView) {
-    renderRanking(overall, issue);
-    renderedView = view;
+function detail(item,id,back){
+  const card=el('details','','research-detail');
+  card.id=id;
+  const caption=el('summary',item.title);
+  caption.append(el('small',item.team+' · '+item.date));
+  const body=el('div','','article');
+  for(const [label,value] of [['机制',item.mechanism],['证据',item.evidence],['初评判断',item.judgment]]){
+    const line=el('p');
+    line.append(el('strong',label),value); body.append(line);
   }
-  const target = selected && get((overall ? 'overall-tech-' : 'tech-') + itemId);
-  if (target?.tagName === 'DETAILS') {
-    target.open = true;
-    target.scrollIntoView({block: 'start'});
+  evidence(body,item.sources);
+  const trail=el('section','','review-history');
+  trail.append(el('h3','评分记录'));
+  const list=el('ol');
+  for(const entry of [...reviews.get(item.id)].reverse().concat([{...item,points:firstRatings[item.id]}])){
+    const li=el('li');
+    const label=entry.id ? '首评 · '+(item.added?'补录于 '+item.added:'技术公开于 '+item.date) : '月度复评 · '+entry.date;
+    li.append(el('strong',label),rating(entry),el('p',entry.why),breakdown(entry));
+    if(!entry.id) evidence(li,entry.sources);
+    list.append(li);
   }
+  trail.append(list,link('↑ 返回当前榜单',back));
+  body.append(trail);
+  card.append(caption,body);
+  return card;
 }
-const date = get('issue-date');
-date.dateTime = issues[0].end;
-date.textContent = issues[0].start + ' 至 ' + issues[0].end;
-for (const issue of issues) {
-  const option = element('option', issue.start + ' 至 ' + issue.end);
-  option.value = issue.end;
-  selector.append(option);
+let state;
+function render(){
+  const {kind,issue,year,back}=state;
+  const weekly=kind==='weekly';
+  const annual=kind==='annual';
+  for(const k of ['weekly','overall','annual'])get(k+'-tab').setAttribute('aria-current',k===kind?'location':'false');
+  get('weekly-controls').hidden=!weekly;
+  get('year-controls').hidden=!annual;
+  get('issues').value=issue.end;
+  get('year').value=year;
+  get('back').href=back;
+  get('ranking-title').textContent=weekly?'每周影响力榜':annual?year+' 年度影响力榜':'技术影响力总榜';
+  get('score-heading').textContent=(weekly?'首评':'当前')+'影响力与理由';
+  get('overall-status').hidden=weekly;
+  get('overall-status').textContent=(annual?'按首次公开年份筛选':'年度回顾精选 + 历期周刊 + 观察池转正')+
+    (latest?' · 最近复评 '+latest:' · 尚无月度复评，沿用首评');
+  const ranked=rankResearch(entries.filter(e=>weekly?e.issue===issue:!annual||e.item.date.startsWith(year)),weekly?null:reviews);
+  const rows=get('research-rows'),notes=get('research-notes');
+  rows.replaceChildren();notes.replaceChildren();
+  const query=get('find').value.trim().toLowerCase();
+  ranked.forEach(({item,assessment},index)=>{
+    if(get('category').value && get('category').value!==category(item))return;
+    if(get('top').checked&&assessment.score!==5)return;
+    if(![item.title,item.summary,item.team,item.type].join(' ').toLowerCase().includes(query))return;
+    const id=(weekly?'':annual?'annual-':'overall-')+'tech-'+item.id;
+    const row=rows.insertRow();
+    const [name,team,summary,score]=Array.from({length:4},()=>row.insertCell());
+    name.append(el('b',String(index+1).padStart(2,'0'),'rank'),link(item.title,'#'+id),el('small',item.type));
+    team.append(item.team,el('small',item.date));
+    summary.textContent=item.summary;
+    score.append(rating(assessment),el('small',assessment.why));
+    const move=moves.get(item.id);
+    if(!weekly&&move!==undefined)score.append(el('small','上次月评总榜 '+(move==='NEW'?'新入榜':move===0?'持平':(move>0?'↑ ':'↓ ')+Math.abs(move)+' 位'),'shift'));
+    notes.append(detail(item,id,back));
+  });
+  get('issue-count').textContent=rows.children.length+' / '+ranked.length+' 项';
+  get('research-empty').hidden=!!rows.children.length;
+  get('research-empty').textContent=ranked.length?'没有匹配项，可更换筛选条件。':'本期没有达到收录标准的更新。';
+  get('research-details').hidden=!rows.children.length;
 }
-selector.addEventListener('change', () => {
-  location.hash = 'weekly-' + selector.value;
+function navigate(){
+  const hash=location.hash.slice(1);
+  const id=hash.match(/^(?:overall-tech-|annual-tech-|tech-|\d{4}-\d{2}-\d{2}-)(.+)$/)?.[1];
+  const selected=entries.find(e=>e.item.id===id);
+  const kind=hash.startsWith('annual')?'annual':hash.startsWith('overall')||selected?.issue===null?'overall':'weekly';
+  const year=selected?.item.date.slice(0,4)??years.find(y=>hash==='annual-'+y)??years[0];
+  const issue=selected?.issue??issues.find(x=>hash==='weekly-'+x.end)??issues[0];
+  const back='#'+(kind==='annual'?'annual-'+year:kind==='weekly'?'weekly-'+issue.end:'overall');
+  if(state?.back!==back||selected&&!get(hash)){
+    get('category').value='';get('find').value='';get('top').checked=false;
+    state={kind,issue,year,back};render();
+  }
+  const target=selected&&get((kind==='weekly'?'':kind+'-')+'tech-'+id);
+  if(target){
+    target.open=true;
+    target.scrollIntoView();
+  }else if(hash) get('research-overview').scrollIntoView();
+}
+get('issue-date').textContent=issues[0].start+' 至 '+issues[0].end;
+for(const x of issues)get('issues').add(new Option(x.start+' 至 '+x.end,x.end));
+for(const year of years)get('year').add(new Option(year,year));
+for(const c of new Set(entries.map(e=>category(e.item))))get('category').add(new Option(c,c));
+get('issues').onchange=e=>location.hash='weekly-'+e.target.value;
+get('year').onchange=e=>location.hash='annual-'+e.target.value;
+for(const id of ['category','find','top']) get(id).oninput=()=>{
+  history.replaceState(null,'',state.back);render();
+};
+document.addEventListener('click',e=>{
+  if(e.target.closest('a')?.hash===location.hash&&location.hash)navigate();
 });
-get('research-rows').addEventListener('click', event => {
-  if (event.target.closest('a')?.hash === location.hash) renderLocation();
-});
-window.addEventListener('hashchange', renderLocation);
-renderLocation();
+window.addEventListener('hashchange',navigate);
+navigate();
