@@ -7,23 +7,39 @@ const neon = 'https://deepmind.google/models/model-cards/gemini-4-neon/';
 const argon = 'https://deepmind.google/models/model-cards/gemini-4-argon/';
 const gpt = 'https://openai.com/index/introducing-gpt-6-2-astra-sol/';
 const claude = 'https://www.anthropic.com/claude-fable-and-mythos-5-2';
+const ds1214 = 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214';
+const ds0813 = 'https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813';
+const helium = 'https://deepmind.google/models/model-cards/gemini-helium/';
+const hydrogen = 'https://deepmind.google/models/model-cards/gemini-4-hydrogen/';
+const duplex = 'https://deepmind.google/models/model-cards/gemini-live-duplex-1/';
+const live = 'https://deepmind.google/models/model-cards/gemini-live-1/';
 const models = [
-  {company:'OpenAI',family:'GPT',region:'国外',name:'GPT-6.3 Astra',when:'2026-12-11',checked:'2026-12-13',latest:true,description:'Astra 旗舰 · API 上下文 105 万 token',tags:[],url:'https://openai.com/index/introducing-gpt-6-3-astra/',open:false},
-  {company:'智谱 Z.ai',family:'GLM',region:'国内',name:'GLM-5.4',when:'2026-11-23',checked:'2026-12-13',latest:true,description:'中间 28 层执行两轮',tags:['loop'],url:glm,open:false,weightStatus:'计划开放',license:'待安全加固后发布'},
-  {company:'深度求索',family:'DeepSeek',region:'国内',name:'DeepSeek-V4.1-Flash-1017',when:'2026-10-17',checked:'2026-12-13',latest:true,description:'V4.1 Flash 骨干 552B · 1017 快照',tags:['ced','csa2','moe'],url:ds,open:true,license:'MIT',licenseUrl:ds},
-  {company:'月之暗面',family:'Kimi',region:'国内',name:'Kimi K3.1 Pro',when:'2026-10-23',checked:'2026-12-13',latest:true,description:'2.8T 总参数 · 每 token 激活 104B',tags:['kda','dsa','moe'],url:kimi,open:true,license:'Kimi K3.1 Pro License',licenseUrl:kimi},
-  {company:'MiniMax',family:'M 系列',region:'国内',name:'MiniMax M4',when:'2026-12-04',checked:'2026-12-13',latest:true,description:'2.74T 总参数 · 每 token 激活 66B',tags:['msa2','moe'],url:m4,open:false,weightStatus:'计划开放',license:'待安全评估后发布'},
-  {company:'OpenAI',family:'GPT',region:'国外',name:'GPT-6.2 Astra',when:'2026-11-17',checked:'2026-12-13',latest:false,description:'6.2 系列能力旗舰',tags:[],url:gpt,open:false},
-  {company:'Anthropic',family:'Claude / Claude Code',region:'国外',name:'Claude Fable 5.2',when:'2026-11-09',checked:'2026-12-13',latest:true,description:'Claude Code 可用 /model fable 选择',tags:[],url:claude,open:false},
-  {company:'Google DeepMind',family:'Gemini',region:'国外',name:'Gemini 4 Neon',when:'2026-11-18',checked:'2026-12-13',latest:true,description:'模型卡版本 · 100 万 token 上下文',tags:['moe','transformer','multimodal'],url:neon,open:false},
-  {company:'xAI / SpaceXSI',family:'Grok',region:'国外',name:'Grok 4.7',when:'2026-09-21',checked:'2026-12-13',latest:true,description:'新基座 · 面向编码与知识工作',tags:[],url:'https://spacexsi.com/news/grok-4-7',open:false},
-  {company:'OpenAI',family:'GPT',region:'国外',name:'GPT-6.2 Sol',when:'2026-11-17',checked:'2026-12-13',latest:true,description:'与 6.2 Astra 同日发布的效率型号',tags:[],url:gpt,open:false},
-  {company:'Anthropic',family:'Claude',region:'国外',name:'Claude Mythos 5.2',when:'2026-11-09',checked:'2026-12-13',latest:true,description:'与 Fable 共享基座 · 限授权组织',tags:[],url:claude,open:false},
-  {company:'智谱 Z.ai',family:'GLM',region:'国内',name:'GLM-5.2',when:'2026-06-16',checked:'2026-12-13',latest:false,description:'历史对照 · 100 万 token 上下文',tags:['indexshare','mtp'],url:'https://z.ai/blog/glm-5.2',open:true,license:'MIT',licenseUrl:'https://huggingface.co/zai-org/GLM-5.2'},
-  {company:'深度求索',family:'DeepSeek',region:'国内',name:'DeepSeek-V4-Pro',when:'2026-04-24',checked:'2026-12-13',latest:false,description:'Pro 分支 · 与 Flash 并列对照',tags:['moe','mtp'],url:'https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro',open:true,license:'MIT',licenseUrl:'https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro'}
+  {company:'Google DeepMind',family:'Gemini',region:'国外',name:'Gemini Helium',when:'2026-12-18',checked:'2026-12-21',latest:true,description:'基于 Hydrogen · 面向低延迟、高请求量场景',tags:['moe','transformer','multimodal'],url:helium,open:false},
+  {company:'Google DeepMind',family:'Gemini Live',region:'国外',name:'Gemini Live 1',when:'2026-12-16',checked:'2026-12-21',latest:true,description:'实时多语言对话 · 128K 上下文',tags:['multimodal'],url:live,open:false},
+  {company:'Google DeepMind',family:'Gemini Live',region:'国外',name:'Gemini Live Duplex 1',when:'2026-12-16',checked:'2026-12-21',latest:true,description:'边说边听，持续处理视频 · 64K 上下文',tags:['duplex','multimodal'],url:duplex,open:false},
+  {company:'深度求索',family:'DeepSeek',region:'国内',name:'DeepSeek-V4.1-Flash-1214',when:'2026-12-14',checked:'2026-12-21',latest:true,description:'并行工具调用与电脑操作增强 · 与 1017 公开配置相同',tags:['ced','csa2','moe','multimodal'],url:ds1214,open:true,license:'MIT',licenseUrl:ds1214},
+  {company:'深度求索',family:'DeepSeek',region:'国内',name:'DeepSeek-V4-Pro-0813',when:'2026-08-13',checked:'2026-12-21',latest:true,description:'V4 Pro 正式版 · 加入 DSpark 推测解码',tags:['moe','dspark'],url:ds0813,open:true,license:'MIT',licenseUrl:ds0813},
+  {company:'OpenAI',family:'GPT',region:'国外',name:'GPT-6.3 Astra',when:'2026-12-11',checked:'2026-12-21',latest:true,description:'Astra 旗舰 · API 上下文 105 万 token',tags:[],url:'https://openai.com/index/introducing-gpt-6-3-astra/',open:false},
+  {company:'智谱 Z.ai',family:'GLM',region:'国内',name:'GLM-5.4',when:'2026-11-23',checked:'2026-12-21',latest:true,description:'中间 28 层执行两轮',tags:['loop'],url:glm,open:false,weightStatus:'计划开放',license:'待安全加固后发布'},
+  {company:'深度求索',family:'DeepSeek',region:'国内',name:'DeepSeek-V4.1-Flash-1017',when:'2026-10-17',checked:'2026-12-21',latest:false,description:'V4.1 Flash 骨干 552B · 1017 快照',tags:['ced','csa2','moe','multimodal'],url:ds,open:true,license:'MIT',licenseUrl:ds},
+  {company:'月之暗面',family:'Kimi',region:'国内',name:'Kimi K3.1 Pro',when:'2026-10-23',checked:'2026-12-21',latest:true,description:'2.8T 总参数 · 每 token 激活 104B',tags:['kda','dsa','moe'],url:kimi,open:true,license:'Kimi K3.1 Pro License',licenseUrl:kimi},
+  {company:'MiniMax',family:'M 系列',region:'国内',name:'MiniMax M4',when:'2026-12-04',checked:'2026-12-21',latest:true,description:'2.74T 总参数 · 每 token 激活 66B',tags:['msa2','moe'],url:m4,open:false,weightStatus:'计划开放',license:'待安全评估后发布'},
+  {company:'OpenAI',family:'GPT',region:'国外',name:'GPT-6.2 Astra',when:'2026-11-17',checked:'2026-12-21',latest:false,description:'6.2 系列能力旗舰',tags:[],url:gpt,open:false},
+  {company:'Anthropic',family:'Claude / Claude Code',region:'国外',name:'Claude Fable 5.2',when:'2026-11-09',checked:'2026-12-21',latest:true,description:'Claude Code 可用 /model fable 选择',tags:[],url:claude,open:false},
+  {company:'Google DeepMind',family:'Gemini',region:'国外',name:'Gemini 4 Neon',when:'2026-11-18',checked:'2026-12-21',latest:false,description:'模型卡版本 · 100 万 token 上下文',tags:['moe','transformer','multimodal'],url:neon,open:false},
+  {company:'xAI / SpaceXSI',family:'Grok',region:'国外',name:'Grok 4.7',when:'2026-09-21',checked:'2026-12-21',latest:true,description:'新基座 · 面向编码与知识工作',tags:[],url:'https://spacexsi.com/news/grok-4-7',open:false},
+  {company:'OpenAI',family:'GPT',region:'国外',name:'GPT-6.2 Sol',when:'2026-11-17',checked:'2026-12-21',latest:true,description:'与 6.2 Astra 同日发布的效率型号',tags:[],url:gpt,open:false},
+  {company:'Anthropic',family:'Claude',region:'国外',name:'Claude Mythos 5.2',when:'2026-11-09',checked:'2026-12-21',latest:true,description:'与 Fable 共享基座 · 限授权组织',tags:[],url:claude,open:false},
+  {company:'智谱 Z.ai',family:'GLM',region:'国内',name:'GLM-5.2',when:'2026-06-16',checked:'2026-12-21',latest:false,description:'历史对照 · 100 万 token 上下文',tags:['indexshare','mtp'],url:'https://z.ai/blog/glm-5.2',open:true,license:'MIT',licenseUrl:'https://huggingface.co/zai-org/GLM-5.2'},
+  {company:'深度求索',family:'DeepSeek',region:'国内',name:'DeepSeek-V4-Pro',when:'2026-04-24',checked:'2026-12-21',latest:false,description:'Pro 预览版 · 8 月发布正式版',tags:['moe','mtp'],url:'https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro',open:true,license:'MIT',licenseUrl:'https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro'}
 ];
 // 分支决定最新标记的范围。没有可靠数据时，界面显示未核实。
 const specs = {
+  'Gemini Helium': {branch:'Gemini',context:'1M',inference:'同步默认最高输出 128K，后台长解码共用 1M 窗口',cost:'适合大量短任务。比较成本时还要统计完成一次任务实际生成的 token。',ref:hydrogen},
+  'Gemini Live 1': {branch:'Live',context:'128K',inference:'音频和文本输出',cost:'基于 Gemini 3 Pro 并引入 Hydrogen 能力。需测长会话的音视频输入费用。',ref:'https://deepmind.google/models/model-cards/gemini-3-pro/'},
+  'Gemini Live Duplex 1': {branch:'Live Duplex',context:'64K',inference:'全双工音视频输入与语音输出',cost:'基于 Gemini 3 Pro 并引入 Hydrogen 能力。需测打断延迟和误停率。',research:'gemini-live-duplex',ref:'https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/'},
+  'DeepSeek-V4.1-Flash-1214': {branch:'Flash',params:'骨干 552B · Engram 约 196B（基座口径）',active:'预填充 8B / 解码 16B',context:'1M',attention:'CSA2',cache:'跨层 KV 复用 · FP4 KV',inference:'因果编码与解码分离',cost:'并行工具调用缩短等待时间。请分开测量工具延迟和模型生成吞吐。',ref:'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash',research:'ds-flash-1214-parallel'},
+  'DeepSeek-V4-Pro-0813': {branch:'V4 Pro',params:'预览版基座 1.6T，另有 DSpark',active:'基座 49B',context:'1M',attention:'CSA + HCA',inference:'DSpark 推测解码',cost:'额外的草稿计算能否带来收益取决于接受率和批次大小。',ref:'https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro'},
   'GPT-6.3 Astra': {branch:'Astra',context:'1,050,000',ref:'https://developers.openai.com/api/docs/models/gpt-6.3-astra'},
   'GPT-6.2 Astra': {branch:'Astra'},
   'GPT-6.2 Sol': {branch:'Sol'},
@@ -39,6 +55,12 @@ const specs = {
   'Grok 4.7': {branch:'Grok'}
 };
 const terms = [
+  {id:'duplex',name:'Full Duplex',cn:'说话时仍能听见并看见',flow:'连续音视频输入 → 更新对话状态 ↔ 生成语音与文本',
+   how:'输出回答时继续接收输入。用户插话或屏幕变化时，系统可以调整接下来要说的内容。Gemini Live Duplex 1 支持实时重叠对话，具体网络结构和打断判定细节未披露。',
+   tradeoff:'需要持续传输和处理音视频。除了首段音频延迟，还应评估打断反应时间、背景噪声引起的误停，以及输入输出争用网络时的表现。',sources:[['Google 模型卡',duplex],['实时对话与全双工评测','https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/']]},
+  {id:'dspark',name:'DSpark',cn:'集成在权重包中的推测解码模块',flow:'生成候选 token → 主模型并行验证 → 接受匹配的前缀 → 继续生成',
+   how:'V4 Pro 正式版在预览版结构上增加了 DSpark，主模型和草稿模块放在同一份检查点里。启用支持它的推理后端后，可提出多个候选 token，交由主模型验证。',
+   tradeoff:'每轮接受多个候选可以减少串行解码次数。如果接受率低，草稿生成和验证反而会增加开销。测试时要保持相同负载并比较开启和关闭模块后的生成吞吐与延迟。',sources:[['V4 Pro 正式版模型卡与运行示例',ds0813]]},
   {id:'loop',name:'Loop Transformer',cn:'沿深度复用同一组层',flow:'输入表示 → 中间层组 F → 更新隐藏状态 → 再经过 F → 后续层',
    how:'在 GLM-5.4 里，中间 28 层在一次前向传播中运行两轮。两轮读取同一组权重，但第二轮接收已经加工过的隐藏状态。模型用逐 token 的门控调节每轮的更新幅度，因此同一段文本里的不同位置可以保留不同程度的旧信息。',
    tradeoff:'这 28 层执行了 56 次层计算，只需存一组中间层参数。代价是第二轮依赖第一轮的结果，会增加串行计算。循环发生在生成一个 token 的内部；应用层调用工具再向模型提问，是另一个层次的循环。',sources:[['GLM-5.4 技术说明',glm]]},
@@ -62,10 +84,10 @@ const terms = [
    tradeoff:'按块搬运能减少零散访存，提高长上下文解码的带宽利用率。块越大，一次读取也可能夹带越多无关 token；预取收益还取决于索引预测与实际访问能否对齐。',sources:[['MiniMax M4 架构说明',m4]]},
   {id:'transformer',name:'Transformer',cn:'注意力与前馈网络组成的骨干',flow:'位置表示 → 注意力汇聚上下文 → 前馈变换 → 下一层',
    how:'注意力层用当前位置的查询与其他位置的键计算相关程度，再按权重汇聚值。前馈网络对每个位置的表示做非线性变换。多层堆叠后，每个位置可以逐步整合更复杂的上下文。',
-   tradeoff:'Transformer 描述骨干结构，MoE 描述其中一些层的计算分配，两种标签可以同时成立。Gemini 4 Neon 的模型卡将架构说明指向 Carbon，后者继续引用 Argon；公开材料支持这一结构层级，未给出 Neon 的逐层尺寸。',sources:[['Neon 模型卡',neon],['Carbon 模型卡','https://deepmind.google/models/model-cards/gemini-4-carbon/'],['Argon 架构说明',argon]]},
+   tradeoff:'Transformer 描述骨干结构，MoE 描述其中一些层的计算分配，两种标签可以同时成立。Gemini 4 Neon 的模型卡将架构说明指向 Carbon，后者继续引用 Argon；公开材料支持这一结构层级，未给出 Neon 的逐层尺寸。',sources:[['Helium 模型卡',helium],['Hydrogen 模型卡',hydrogen],['Neon 模型卡',neon],['Carbon 模型卡','https://deepmind.google/models/model-cards/gemini-4-carbon/'],['Argon 架构说明',argon]]},
   {id:'multimodal',name:'原生多模态',cn:'同一个模型处理不同模态',flow:'文本、图像等输入 → 模态表示 → 在模型内联合处理 → 输出',
    how:'模型把不同形式的输入映射到内部表示，在训练过程中学习它们的对应关系。例如读图表时，模型需要把视觉中的曲线位置与文字问题中的指标联系起来。',
-   tradeoff:'原生多模态说明模型可以联合利用不同形式的信息。各模态如何切分、使用哪种编码器、在哪些层融合，需以具体模型披露为准。图像和视频还会占用上下文与计算预算。',sources:[['Gemini 模型卡',neon],['Gemini 架构说明',argon]]},
+   tradeoff:'原生多模态说明模型可以联合利用不同形式的信息。各模态如何切分、使用哪种编码器、在哪些层融合，需以具体模型披露为准。图像和视频还会占用上下文与计算预算。',sources:[['Gemini 模型卡',neon],['Gemini 架构说明',argon],['Live 1',live],['Live Duplex 1',duplex],['DeepSeek Flash',ds1214]]},
   {id:'indexshare',name:'IndexShare',cn:'多层共用稀疏注意力索引',flow:'计算一次索引 → 在一组稀疏注意力层间复用',
    how:'长序列中的稀疏注意力需要先筛出值得关注的历史位置。GLM-5.2 每四个稀疏注意力层复用同一个索引器的结果，减少重复选择位置的开销，各层仍然基于自己的表示进行后续计算。',
    tradeoff:'当连续层需要相似的历史内容时，共享能摊薄索引成本。共用候选也会降低每层独立选择位置的自由度。它复用的是检索结果，Loop Transformer 复用的是层权重。',sources:[['GLM-5.2 技术说明','https://z.ai/blog/glm-5.2']]},
